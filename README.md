@@ -34,8 +34,9 @@ The CLI is harness-independent; only the skill install path is Claude-specific. 
 | Tool | Where |
 |------|-------|
 | Codex, Copilot agent, others reading `AGENTS.md` | `AGENTS.md` in the repo root |
-| Cursor | `.cursor/rules/apiprobe.mdc` |
 | Gemini CLI | `GEMINI.md` |
+
+Cursor reads skills from `~/.claude/skills`, so the junction above works there as-is; nothing to copy. Without Claude Code, link to `~/.cursor/skills/apiprobe` instead.
 
 The assistant must be able to run `apiprobe` and ask you to approve the plan before running it. Clients with no shell access (MCP-only) are not supported.
 
