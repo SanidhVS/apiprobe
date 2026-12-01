@@ -40,10 +40,12 @@ You drive the `apiprobe` CLI. The CLI decides pass/fail. You decide what to test
 
 ### 4. Draft the plan and get approval
 - Write `<repo>/.apiprobe/plans/<slug>.json` following the plan format below. Start each step from `apiprobe scaffold "METHOD /path" --as ROLE` (path variables, required fields, body key and expected status filled in; replace the placeholders and `files/CHANGE_ME`).
+- Success-path steps send what a real client would and pass every rule in the validator and handler, not just the spec's required fields: formats, lengths, ranges, regexes, conditional and cross-field rules (data rules like must-exist, unique or state are covered by step 3). Fill the optional fields a real client sends (look for frontend calls, seed data or existing tests in the repo). Give each rule's File:line as the `source`. Only steps that test validation should hit a validation error.
 - Run `apiprobe check <plan>` before asking for approval: it checks the plan against the spec (endpoints, required params and fields, body type, upload files) without calling the API; fix every problem line.
 - Show the user a table: step | call | as | expectations | source.
 - List separately: calls with side effects outside the DB (emails, payroll, jobs), deletes, and assumptions.
 - Include negative cases when relevant: validation (missing/partial fields), access (user without rights → 401/403/empty), not-found, wrong/missing API key (401/403) when the endpoint uses one; for uploads also wrong content type (415), missing file part, oversized file (413), disallowed extension.
+- Many cases on one endpoint (create several records, field variants, negative cases): batch them into one `apiprobe run`, never one run (or one subagent) per case; requests take milliseconds, extra turns are the real cost. Steps that depend on each other → one plan. Independent cases → one plan each in `<repo>/.apiprobe/plans/<slug>/` and run the folder (`check` takes one file, so check each), so one failure does not skip the rest (a plan stops at its first failing step). Use `{{$uuid}}` for unique values.
 - Ask: "Run this plan?" Wait.
 
 ### 5. Run
